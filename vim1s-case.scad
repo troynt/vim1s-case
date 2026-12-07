@@ -53,6 +53,7 @@ outer_size = [outer_max[0]-outer_min[0], outer_max[1]-outer_min[1]];
 holes = [[2.49999,3.13419], [79.49999,3.13419],
          [16.49999,48.63420], [65.49999,48.63420]];
 ethernet_hole = 2;
+usb_side_hole = 3;
 ethernet_flat_offset = 0.55;
 clip_y = [20, 46];
 clip_width = 8;
@@ -192,9 +193,12 @@ module port_cutouts() {
 }
 
 module vents(z, height) {
+    slot_width = 2.2;
+    slot_gap = 2;
     for (x=[9,31,53])
-        for (y=[14:4:34])
-            translate([x,y,z]) cube([18,2,height]);
+        for (row=[-2.5:2.5])
+            translate([x,25+row*(slot_width+slot_gap)-slot_width/2,z])
+                cube([18,slot_width,height]);
 }
 
 module post_shape(index,z,height,radius=2.2,lead_in=0) {
@@ -237,7 +241,7 @@ module base() {
                            pcb_seat-floor_thickness+eps);
                 post_shape(i,pcb_seat-eps,pcb_top-0.15-pcb_seat+eps,
                            radius=peg_diameter/2,
-                           lead_in=min(0.25,peg_diameter/4));
+                           lead_in=i == usb_side_hole ? 0 : min(0.25,peg_diameter/4));
             }
         }
         port_cutouts();

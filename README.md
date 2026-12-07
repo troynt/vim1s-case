@@ -10,6 +10,9 @@ GPIO opening are closed. The ventilated lid has a continuous locating ring
 with integrated snap tabs. The exterior has 3 mm corner fillets followed by
 0.8 mm, 45-degree top and bottom chamfers.
 
+The base and lid vent slots are 18 x 2.2 mm for Wi-Fi/Bluetooth wire routing,
+with 2 mm of material between rows.
+
 ## Print and assemble
 
 Download the ready-to-print [base](stl/vim1s-base.stl) and
@@ -19,10 +22,10 @@ Download the ready-to-print [base](stl/vim1s-base.stl) and
 - PETG recommended; start with 0.2 mm layers and four perimeters.
 - Print the base flat and the lid exterior-side down. Both STLs are already
   oriented for printing. Front-port overhangs may need supports.
-- Guide the port edge in first, then line up the PCB with the four tapered
-  locating pegs and seat it without forcing it. The peg next to Ethernet has
-  a flat side facing the connector tab. Once the PCB is seated, press the lid
-  into place.
+- Guide the port edge in first, then line up the PCB with the four locating
+  pegs and seat it without forcing it. The peg between USB-C and USB-A is
+  full diameter to the tip, and the peg next to Ethernet has a flat side
+  facing the connector tab. Once the PCB is seated, press the lid into place.
 - To open, release the two exposed catches opposite the buttons with a blunt
   plastic tool. Lift that edge and tilt the lid to disengage the hidden catches.
 
