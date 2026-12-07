@@ -1,0 +1,22 @@
+name: CAD artifacts
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify OpenSCAD exports
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install OpenSCAD and software rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends openscad=2021.01-4build1 xvfb xauth libgl1-mesa-dri
+      - name: Compare generated STLs and renders
+        run: bash scripts/artifacts.sh --check

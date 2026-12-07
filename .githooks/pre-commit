@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+set -- ':(glob)**/*.scad' scripts stl renders
+if git diff --cached --quiet -- "$@"; then
+    exit 0
+elif [ "$?" -ne 1 ]; then
+    exit 1
+fi
+
+# Generate from the files being committed, without overwriting unstaged work.
+untracked=$(git ls-files --others --exclude-standard -- "$@")
+if ! git diff --quiet -- "$@" || [ -n "$untracked" ]; then
+    echo "Stage or set aside unstaged CAD source, script, and artifact changes before committing." >&2
+    exit 1
+fi
+
+case "$(uname -s)" in
+    MINGW*|MSYS*) wsl.exe -d Ubuntu --exec bash scripts/artifacts.sh ;;
+    *) bash scripts/artifacts.sh ;;
+esac
+git add -- stl renders

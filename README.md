@@ -51,7 +51,29 @@ Rendering writes eight 1600 x 1200 PNGs to `renders`: assembled, front,
 rear/buttons, printable layout, exploded, open heatsink, exploded heatsink and
 lid underside. STL export writes the base and lid to `stl`. Generated images and
 STLs are checked in so the repository is usable without installing CAD tools.
-Regenerate them when changing the design.
+
+### Regenerate tracked artifacts
+
+GitHub Actions rebuilds all eight PNGs and both STLs on pushes and pull
+requests, and compares them byte for byte with the checked-in files. STL
+exports are sorted by facet for a stable comparison. For matching exports,
+use Ubuntu 22.04 (native or WSL) with PowerShell 7 and the same OpenSCAD
+and software rendering dependencies as CI:
+
+```sh
+sudo apt-get update
+sudo apt-get install --no-install-recommends openscad=2021.01-4build1 xvfb xauth libgl1-mesa-dri
+bash scripts/artifacts.sh          # regenerate
+bash scripts/artifacts.sh --check  # compare without overwriting
+```
+
+To regenerate and stage the artifacts automatically on CAD commits, opt in
+with `git config --local core.hooksPath .githooks`. When committing with Git for
+Windows, install the dependencies in the WSL distribution named `Ubuntu`.
+The hook stops if CAD sources, scripts or artifacts have unstaged changes,
+so it only generates from the files being committed.
+
+### Local previews and individual exports
 
 The scripts work with PowerShell 7 on Windows, macOS and Linux. They derive
 the repository location from the script itself; no user-specific paths are

@@ -1,0 +1,3 @@
+/.githooks/pre-commit text eol=lf
+/scripts/artifacts.sh text eol=lf
+/stl/*.stl text eol=lf -diff

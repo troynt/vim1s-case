@@ -16,6 +16,7 @@ if (-not [IO.Path]::IsPathRooted($OutputDirectory)) {
 }
 foreach ($item in $Part) {
     $arguments = @(
+        '--export-format', 'asciistl',
         '-D', ('part="{0}"' -f $item),
         '-D', 'show_pcb=false',
         '-D', 'show_heatsink=false',
