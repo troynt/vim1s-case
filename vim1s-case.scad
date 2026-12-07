@@ -26,10 +26,11 @@ wall = 2.0;
 floor_thickness = 2.0;
 lid_thickness = 2.0;
 fit_clearance = 0.25;
+assembly_clearance = 1.0; // Extra room on each side and behind the PCB
 snap_interference = 0.30;
 peg_diameter = 1.70;
 button_hole_diameter = 4.5;
-port_clearance = 0.35;
+port_clearance = 0.65; // Clearance per edge of the cable openings
 
 /* [Hidden] */
 $fn = 48;
@@ -43,13 +44,16 @@ lid_z = pcb_top + 14.8;
 outer_top = lid_z + lid_thickness;
 // Origin: minimum PCB X/Y; Z=case bottom. Ports face +Y, buttons face +X.
 step_offset = [5.83999, 62.952, pcb_top];
-inner_min = [-0.9, -1.0];
-inner_max = [83.4, 57.4];
+inner_min = [-0.9-assembly_clearance, -1.0-assembly_clearance];
+// Keep the front wall at the same Y so the connectors aren't recessed further.
+inner_max = [83.4+assembly_clearance, 57.4];
 outer_min = [inner_min[0]-wall, inner_min[1]-wall];
 outer_max = [inner_max[0]+wall, inner_max[1]+wall];
 outer_size = [outer_max[0]-outer_min[0], outer_max[1]-outer_min[1]];
 holes = [[2.49999,3.13419], [79.49999,3.13419],
          [16.49999,48.63420], [65.49999,48.63420]];
+ethernet_hole = 2;
+ethernet_flat_offset = 0.55;
 clip_y = [20, 46];
 clip_width = 8;
 clip_drop = 7;
@@ -64,14 +68,15 @@ edge_chamfer = 0.8;
 assert(wall >= 1.8, "Wall must be at least 1.8 mm.");
 assert(fit_clearance >= 0.15 && fit_clearance <= 0.5,
        "Use 0.15 to 0.5 mm fit clearance.");
+assert(assembly_clearance >= 0, "Assembly clearance cannot be negative.");
 assert(snap_interference >= 0.1 && snap_interference <= 0.4,
        "Use 0.1 to 0.4 mm snap interference.");
 assert(peg_diameter > 0 && peg_diameter <= 1.9,
        "The measured PCB mounting holes are 2.2 mm diameter.");
 assert(button_hole_diameter >= 3 && button_hole_diameter <= 6,
        "Button access diameter must be 3 to 6 mm.");
-assert(port_clearance >= 0.25 && port_clearance <= 0.5,
-       "Use 0.25 to 0.5 mm connector clearance.");
+assert(port_clearance >= 0.25 && port_clearance <= 0.65,
+       "Use 0.25 to 0.65 mm connector clearance.");
 assert(edge_chamfer >= 0 &&
        edge_chamfer < min(wall,floor_thickness,lid_thickness,corner_radius),
        "Chamfer must be smaller than the wall, floor, lid and corner radius.");
@@ -160,13 +165,15 @@ module profile_extrusion(y, depth, clearance) {
 }
 
 module front_opening(kind) {
+    // Keep the microSD slot narrow to preserve its divider from HDMI.
+    clearance = kind == "sd" ? min(port_clearance,0.35) : port_clearance;
     profile_extrusion(outer_max[1]+eps,outer_max[1]-54.0+2*eps,
-                      port_clearance)
+                      clearance)
         connector_profile(kind);
     // Offset slices preserve the concave RJ45 latch steps through the edge bevel.
     for (i=[1:3])
         profile_extrusion(outer_max[1]-0.25+i*(0.25+eps)/3,
-                          (0.25+eps)/3+eps,port_clearance+0.15*i/3)
+                          (0.25+eps)/3+eps,clearance+0.15*i/3)
             connector_profile(kind);
 }
 
@@ -190,13 +197,17 @@ module vents(z, height) {
             translate([x,y,z]) cube([18,2,height]);
 }
 
-module post_shape(index,z,height,radius=2.2) {
-    // Ethernet overlaps the right edge of the front-left mounting land.
+module post_shape(index,z,height,radius=2.2,lead_in=0) {
+    // Keep the hole center fixed; relieve only the side facing the RJ45 tab.
     difference() {
-        translate([holes[index][0],holes[index][1],z])
-            cylinder(r=radius,h=height);
-        if (index == 2)
-            box_between([holes[index][0]+0.90,holes[index][1]-3,z-eps],
+        translate([holes[index][0],holes[index][1],z]) {
+            cylinder(r=radius,h=height-lead_in);
+            if (lead_in > 0)
+                translate([0,0,height-lead_in])
+                    cylinder(r1=radius,r2=radius-lead_in,h=lead_in);
+        }
+        if (index == ethernet_hole)
+            box_between([holes[index][0]+ethernet_flat_offset,holes[index][1]-3,z-eps],
                         [holes[index][0]+4,holes[index][1]+3,z+height+eps]);
     }
 }
@@ -224,8 +235,9 @@ module base() {
             for (i=[0:3]) {
                 post_shape(i,floor_thickness-eps,
                            pcb_seat-floor_thickness+eps);
-                translate([holes[i][0],holes[i][1],pcb_seat-eps])
-                    cylinder(d=peg_diameter,h=pcb_top-0.15-pcb_seat+eps);
+                post_shape(i,pcb_seat-eps,pcb_top-0.15-pcb_seat+eps,
+                           radius=peg_diameter/2,
+                           lead_in=min(0.25,peg_diameter/4));
             }
         }
         port_cutouts();

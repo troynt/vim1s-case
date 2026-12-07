@@ -15,11 +15,14 @@ with integrated snap tabs. The exterior has 3 mm corner fillets followed by
 Download the ready-to-print [base](stl/vim1s-base.stl) and
 [lid](stl/vim1s-lid.stl), or edit `vim1s-case.scad` and regenerate them.
 
-- Overall assembled size: **88.3 x 62.4 x 25.5 mm**.
+- Overall assembled size: **90.3 x 63.4 x 25.5 mm**.
 - PETG recommended; start with 0.2 mm layers and four perimeters.
 - Print the base flat and the lid exterior-side down. Both STLs are already
   oriented for printing. Front-port overhangs may need supports.
-- Place the PCB on the four locating pegs and press the lid into place.
+- Guide the port edge in first, then line up the PCB with the four tapered
+  locating pegs and seat it without forcing it. The peg next to Ethernet has
+  a flat side facing the connector tab. Once the PCB is seated, press the lid
+  into place.
 - To open, release the two exposed catches opposite the buttons with a blunt
   plastic tool. Lift that edge and tilt the lid to disengage the hidden catches.
 
@@ -28,10 +31,13 @@ The enclosure allows a purchased **20 x 20 x 10 mm passive heatsink** on a
 clearance. The preview heatsink is illustrative and is not part of the STLs.
 Verify the actual heatsink, nearby components and thermal-pad suitability.
 
-**Physical fit has not been verified by printing.** Check snap tension, PCB fit
-and cable overmould clearance on a test print. The continuous ring shortens the
-tabs' free bending length; do not force the lid if the catches are too stiff.
-Print-fit parameters are near the top of the OpenSCAD source.
+**The revised board and port fit has not been verified on a new print.** Check
+snap tension, PCB fit and cable overmould clearance on a test print. The continuous
+ring shortens the tabs' free bending length; do not force the lid if the catches
+are too stiff. The `assembly_clearance` setting adds room on both sides and
+behind the PCB without moving the pegs or recessing the front ports further.
+The USB, HDMI and Ethernet openings allow 0.65 mm per edge for the protruding
+connectors. The microSD slot stays narrower to preserve the divider below HDMI.
 
 ## Generate images and STLs
 
